@@ -1,43 +1,51 @@
 
 package com.rabb.stockflow.domain.valueobject.usuario;
 
-import com.rabb.stockflow.domain.exception.usuario.TelefonoVacioException;
 import com.rabb.stockflow.domain.exception.usuario.TelefonoInvalidoException;
-
+import com.rabb.stockflow.domain.exception.usuario.TelefonoVacioException;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
-public record Telefono(String value) {
+public final class Telefono {
 
     private static final Pattern PHONE_PATTERN =
-            Pattern.compile("^\\+?[1-9]\\d{6,14}$");
+            Pattern.compile("^\\+?[0-9]{7,15}$");
 
-    public Telefono {
-        if (value == null) {
+    private final String value;
+
+    public Telefono(final String value) {
+        if (value == null || value.isBlank()) {
             throw TelefonoVacioException.becausePhoneIsEmpty();
         }
 
         final String normalizedValue = value.trim();
 
-        validateNotEmpty(normalizedValue);
-        validateFormat(normalizedValue);
+        if (!PHONE_PATTERN.matcher(normalizedValue).matches()) {
+            throw TelefonoInvalidoException.becausePhoneIsInvalid();
+        }
 
-        value = normalizedValue;
+        this.value = normalizedValue;
     }
 
-    private static void validateNotEmpty(final String value) {
-        if (value.isEmpty()) {
-            throw TelefonoVacioException.becausePhoneIsEmpty();
-        }
-    }
-
-    private static void validateFormat(final String value) {
-        if (!PHONE_PATTERN.matcher(value).matches()) {
-            throw TelefonoInvalidoException.becauseValueIsInvalid();
-        }
+    public String value() {
+        return value;
     }
 
     @Override
-    public String toString() {
-        return value;
+    public boolean equals(final Object object) {
+        if (this == object) {
+            return true;
+        }
+
+        if (!(object instanceof Telefono that)) {
+            return false;
+        }
+
+        return Objects.equals(value, that.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(value);
     }
 }

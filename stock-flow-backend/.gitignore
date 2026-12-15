@@ -26,7 +26,9 @@ replay_pid*
 *.iml
 *.ipr
 *.iws
-out/
+**/out/
+!src/main/java/**/out/
+!src/test/java/**/out/
 
 # ==========================================
 # ECLIPSE
